@@ -1,5 +1,5 @@
 /* Kharch + Invoice Suite — offline service worker (network-first for HTML) */
-const CACHE = 'kharch-suite-v1.7';
+const CACHE = 'kharch-suite-v1.8';
 const ASSETS = [
   './',
   './index.html',
@@ -35,7 +35,18 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // fonts etc. — network only
+  // Google Fonts — cache karke offline bhi chalayein
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req)))
+    );
+    return;
+  }
+  if (url.origin !== self.location.origin) return;   // baaki cross-origin — network only
 
   if (isHtml(req, url)) {
     // network first — app khud ko update kar leta hai; offline par cache se chalta hai
