@@ -1,5 +1,5 @@
-/* Kharch + Invoice Suite — offline service worker */
-const CACHE = 'kharch-suite-v1.5';
+/* Kharch + Invoice Suite — offline service worker (network-first for HTML) */
+const CACHE = 'kharch-suite-v1.7';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './favicon.ico'
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,12 +26,31 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function isHtml(req, url){
+  return req.mode === 'navigate' || url.pathname.endsWith('/') ||
+         url.pathname.endsWith('.html') || url.pathname.endsWith('.webmanifest');
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // fonts etc. — network only
 
+  if (isHtml(req, url)) {
+    // network first — app khud ko update kar leta hai; offline par cache se chalta hai
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true })
+        .then((hit) => hit || caches.match('./kharch-invoice-suite.html')))
+    );
+    return;
+  }
+
+  // icons etc. — cache first
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;

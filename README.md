@@ -17,6 +17,8 @@ File: `kharch-invoice-suite.html` — browser me kholiye, koi install nahi chahi
 
 Ek baar load hone ke baad ye offline bhi chalta hai (service worker `sw.js` file cache kar leta hai).
 
+Update: app khud naya version le leta hai (HTML network-first aata hai, cache sirf offline ke liye) — dobara install karne ki zaroorat nahi, wahi installed app update ho jata hai.
+
 ## Kharch generator — Excel upload
 
 Do format chalte hain:
