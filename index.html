@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F172A">
 <title>Kharch + Invoice Suite</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kharch Suite">
 <meta http-equiv="refresh" content="0; url=kharch-invoice-suite.html">
 <link rel="canonical" href="kharch-invoice-suite.html">
 <style>
@@ -14,6 +19,11 @@
 </head>
 <body>
   <p>Kharch + Invoice Suite khol raha hai… <a href="kharch-invoice-suite.html">yahan click karein</a></p>
-  <script>location.replace('kharch-invoice-suite.html');</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+    location.replace('kharch-invoice-suite.html');
+  </script>
 </body>
 </html>

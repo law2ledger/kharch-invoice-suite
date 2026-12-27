@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F172A">
 <title>Kharch + Invoice Suite</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kharch Suite">
+<meta name="description" content="Kharch / Bank Statement generator aur Invoice / Voucher generator — offline, ek hi file me.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Ctext x='32' y='44' font-size='30' font-family='Segoe UI,Arial' font-weight='700' fill='white' text-anchor='middle'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box;}
@@ -47,7 +53,16 @@
   .switcher button[aria-selected="true"]{background:#F8FAFC;color:#0F172A;}
   .switcher .dot{width:7px;height:7px;border-radius:50%;background:#1F8A5E;}
   .switcher button[data-tool="invoice"] .dot{background:#1D4ED8;}
-  .stamp{margin-left:auto;font-size:11px;color:#64748B;white-space:nowrap;}
+  .bar-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+  .stamp{font-size:11px;color:#64748B;white-space:nowrap;}
+  .install-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:8px;border:1px solid #2A3B57;
+    background:#16233A;color:#E2E8F0;font:inherit;font-size:12.5px;font-weight:600;
+    cursor:pointer;white-space:nowrap;
+  }
+  .install-btn:hover{background:#1E2E4A;border-color:#3B5273;}
+  .install-btn[hidden]{display:none;}
   .stamp b{color:#94A3B8;font-weight:600;}
   .stage{flex:1 1 auto;position:relative;background:#EEF1EF;min-height:0;}
   .stage iframe{
@@ -78,7 +93,10 @@
       <span class="dot"></span> Invoice / Voucher
     </button>
   </div>
-  <div class="stamp">Build <b>v1.4</b> &middot; 26 Dec 2026</div>
+  <div class="bar-right">
+    <button type="button" id="installBtn" class="install-btn" hidden title="App ki tarah install karein">&#11015; Install App</button>
+    <div class="stamp">Build <b>v1.5</b> &middot; 27 Dec 2026</div>
+  </div>
 </div>
 <div class="stage">
   <iframe id="frame-kharch" title="Kharch / Bank Statement Generator"></iframe>
@@ -121,6 +139,37 @@
     if(saved === 'invoice' || saved === 'kharch') start = saved;
   } catch(e){}
   show(start);
+
+  // ---------- PWA: install prompt + offline service worker ----------
+  var deferredPrompt = null;
+  var installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(installBtn) installBtn.hidden = false;
+  });
+  if(installBtn){
+    installBtn.addEventListener('click', function(){
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+    });
+  }
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    if(installBtn) installBtn.hidden = true;
+  });
+  try {
+    if(window.matchMedia('(display-mode: standalone)').matches && installBtn) installBtn.hidden = true;
+  } catch(e){}
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
 })();
 </script>
 </body>
