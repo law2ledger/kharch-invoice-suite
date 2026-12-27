@@ -1,5 +1,5 @@
 /* Kharch + Invoice Suite — offline service worker (network-first for HTML) */
-const CACHE = 'kharch-suite-v1.8';
+const CACHE = 'kharch-suite-v1.9';
 const ASSETS = [
   './',
   './index.html',
